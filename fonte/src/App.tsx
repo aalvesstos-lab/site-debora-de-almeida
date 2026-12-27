@@ -161,6 +161,41 @@ const L = {
 // URL do Google Apps Script (implantado como app da web). Enquanto vazio, o site funciona em modo demonstração.
 const ENDPOINT: string = (typeof window !== 'undefined' && (window as unknown as { SITE_ENDPOINT?: string }).SITE_ENDPOINT) || ''
 
+const FAQ: [string, string][] = [
+  [
+    "Preciso da assinatura do cônjuge para vender um imóvel?",
+    "Depende do regime de bens. Na comunhão parcial e na comunhão universal, em regra a assinatura do cônjuge é necessária. Na separação total de bens, em regra ela não é exigida. Na união estável e em outras situações, o caso merece análise antes de assinar qualquer contrato."
+  ],
+  [
+    "A procuração me torna dono do imóvel?",
+    "Ainda não. A procuração permite que alguém faça a transferência do imóvel, mas, sozinha, não passa a propriedade para o seu nome. Para se tornar proprietário, é preciso formalizar a transferência por escritura pública e registrá-la na matrícula do imóvel, no Cartório de Registro de Imóveis."
+  ],
+  [
+    "Um pai ou uma mãe pode vender um imóvel para um dos filhos?",
+    "Sim, mas a negociação exige cuidados. A venda de ascendente para descendente pode ser anulada quando não há o consentimento expresso dos demais descendentes e do cônjuge do vendedor, ressalvadas as hipóteses previstas em lei. O ideal é planejar a venda antes de assinar."
+  ],
+  [
+    "Ser fiador em um contrato de locação é arriscado?",
+    "Pode ser. Em caso de inadimplência do locatário, a responsabilidade assumida pelo fiador pode alcançar inclusive o imóvel em que ele mora, ainda que seja o seu único imóvel. Por isso, entenda o contrato e os riscos antes de aceitar a fiança."
+  ],
+  [
+    "A ata notarial me torna proprietário do imóvel?",
+    "Não. A ata notarial é um dos documentos necessários para o pedido de usucapião extrajudicial: nela, o tabelião registra informações e fatos relacionados ao imóvel e à posse exercida. Mas, sozinha, ela não torna ninguém proprietário."
+  ],
+  [
+    "Moro há muitos anos no imóvel de um familiar que faleceu. Faço usucapião ou inventário?",
+    "Em regra, o caminho é o inventário. Morar no imóvel há muitos anos, mesmo sendo o único herdeiro, não significa que a usucapião possa substituir o inventário: com o falecimento, o imóvel passa a integrar a herança, e a regularização segue as regras da sucessão."
+  ],
+  [
+    "O que é a usucapião familiar?",
+    "É uma forma de adquirir a parte do imóvel que pertence ao ex-cônjuge ou ex-companheiro que deixou o lar. Entre outros requisitos, a lei exige posse exclusiva e ininterrupta por 2 anos, imóvel urbano de até 250 m² usado como moradia e que quem pede não tenha outro imóvel. Cada caso exige análise."
+  ],
+  [
+    "Recebi uma oferta de multipropriedade nas férias. Devo aceitar?",
+    "Cuidado. Ofertas em resorts e parques aquáticos costumam surgir no embalo das férias, e a empolgação do momento não deve comprometer suas decisões financeiras. Leia o contrato com calma, peça uma cópia e consulte um advogado antes de assinar."
+  ]
+]
+
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
   const [motion] = useState(
@@ -373,6 +408,31 @@ export default function App() {
                 <p className="resumo desc">{d}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="faq" id="duvidas">
+        <div className="wrap">
+          <div className="head">
+            <div className="eyebrow">Dúvidas frequentes</div>
+            <h2 className="h2">Antes de assinar,<br /><em className="gold-text">entenda o seu caso.</em></h2>
+          </div>
+          <div className="faq-list">
+            {[FAQ.slice(0, 4), FAQ.slice(4)].map((col, c) => (
+              <div className="faq-col" key={c}>
+                {col.map(([q, r]) => (
+                  <details className="qa" key={q}>
+                    <summary>{q}</summary>
+                    <p>{r}</p>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="faq-foot">
+            <p>Conteúdo informativo e de caráter geral, que não substitui a consulta a um advogado. Cada caso exige análise individual.</p>
+            <a className="btn" href="#formulario" onClick={(e) => { e.preventDefault(); document.getElementById('formulario')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>Tire sua dúvida com a Dra. Debora</a>
           </div>
         </div>
       </section>
