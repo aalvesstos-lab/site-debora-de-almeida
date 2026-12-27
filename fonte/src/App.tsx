@@ -401,7 +401,7 @@ export default function App() {
           <div className="side" id="formulario">
             {!pronto ? (
               <form className="cform" noValidate onSubmit={(e) => { e.preventDefault(); enviar() }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); enviar() } }}>
-                <h3 className="serif formtitle">Conte seu caso</h3>
+                <div className="eyebrow">Conte seu caso</div>
                 <p className="fhint">Retorno por telefone ou WhatsApp. Atendimento sigiloso.</p>
                 {([
                   ['nome', 'Nome', 'text', 'name', 'Seu nome completo'],
