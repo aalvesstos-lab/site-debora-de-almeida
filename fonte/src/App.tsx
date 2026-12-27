@@ -270,7 +270,7 @@ export default function App() {
       const tl = gsap.timeline({ defaults: { ease: E } })
       tl.from('.nav', { y: -40, opacity: 0, duration: 1 })
         .from('.hero .eyebrow', { opacity: 0, y: 14, duration: 0.8 }, 0.2)
-        .from('.hero h1 span', { yPercent: 100, opacity: 0, duration: 1.3, stagger: 0.15 }, 0.3)
+        .from('.hero .name span', { yPercent: 100, opacity: 0, duration: 1.3, stagger: 0.15 }, 0.3)
         .fromTo('.hero .sweep', { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 2.2, ease: 'power2.out' }, 0.9)
         .from('.hero .lead, .hero .btn', { opacity: 0, y: 24, duration: 1, stagger: 0.12 }, 0.9)
         .fromTo('.portrait .ph', { clipPath: 'polygon(0 0,0 0,0 100%,0 100%)' }, { clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)', duration: 1.8, ease: 'power4.inOut' }, 0.4)
@@ -320,6 +320,7 @@ export default function App() {
               <li><a href="#sobre">Sobre Mim</a></li>
               <li><a href="#competencias">Áreas de atuação</a></li>
               <li><a href="#solucoes">Soluções</a></li>
+              <li><a href="#duvidas">Dúvidas</a></li>
               <li><a href="#contato">Contato</a></li>
             </ul>
           </nav>
@@ -330,11 +331,11 @@ export default function App() {
         <div className="hero-bg" />
         <div className="wrap">
           <div>
-            <div className="eyebrow">{H.eyebrow}</div>
-            <h1>
+            <h1 className="eyebrow">Advogada de Direito Imobiliário em São José dos Campos</h1>
+            <p className="name">
               <span className="sweep">{H.nome[0]}</span>
               <span className="l2">{H.nome[1]}</span>
-            </h1>
+            </p>
             <div className="lead">{H.paragrafos.map((p) => <p key={p}>{p}</p>)}</div>
             <a className="btn" href="#formulario" onClick={(e) => {
               e.preventDefault()
