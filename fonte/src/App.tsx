@@ -113,7 +113,7 @@ const POLITICA: [string, string[]][] = [
     `Contato do encarregado de proteção de dados: ${DPO.email}.`,
   ]],
   ['2. Quais dados coletamos', [
-    'Pelo formulário "Solicitar contato" coletamos: nome, telefone, e-mail e a descrição do assunto que você informar. Não pedimos documentos, dados bancários nem dados sensíveis. Pedimos que não inclua informações desse tipo no campo de assunto.',
+    'Pelo formulário "Conte seu caso" coletamos: nome, telefone, o assunto escolhido e, se você quiser informar, e-mail e uma descrição do caso. Não pedimos documentos, dados bancários nem dados sensíveis. Pedimos que não inclua informações desse tipo no campo de assunto.',
   ]],
   ['3. Para que usamos os dados', [
     'Usamos os dados exclusivamente para responder à sua solicitação, entrar em contato, avaliar a possibilidade de atendimento e, se houver contratação, dar início ao relacionamento profissional. Não vendemos nem compartilhamos seus dados para fins de publicidade.',
@@ -166,7 +166,7 @@ export default function App() {
   const [motion] = useState(
     typeof window !== 'undefined' ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches : true,
   )
-  const [form, setForm] = useState({ nome: '', telefone: '', email: '', assunto: '' })
+  const [form, setForm] = useState({ nome: '', telefone: '', email: '', tema: '', assunto: '' })
   const [erros, setErros] = useState<Record<string, string>>({})
   const [pronto, setPronto] = useState(false)
   const enviando = false
@@ -191,8 +191,8 @@ export default function App() {
     const e: Record<string, string> = {}
     if (form.nome.trim().length < 3) e.nome = 'Informe seu nome completo.'
     if (form.telefone.replace(/\D/g, '').length < 10) e.telefone = 'Informe um telefone com DDD.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Informe um e-mail válido.'
-    if (form.assunto.trim().length < 5) e.assunto = 'Conte brevemente o assunto.'
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Informe um e-mail válido.'
+    if (!form.tema) e.tema = 'Escolha o assunto.'
     if (!aceite) e.aceite = 'Para enviar, é necessário aceitar a Política de Privacidade.'
     setErros(e)
     return Object.keys(e).length === 0
@@ -401,25 +401,32 @@ export default function App() {
           <div className="side" id="formulario">
             {!pronto ? (
               <form className="cform" noValidate onSubmit={(e) => { e.preventDefault(); enviar() }} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); enviar() } }}>
-                <div className="eyebrow">Solicitar contato</div>
-                <p className="fhint">Preencha os dados e entraremos em contato o quanto antes.</p>
+                <h3 className="serif formtitle">Conte seu caso</h3>
+                <p className="fhint">Retorno por telefone ou WhatsApp. Atendimento sigiloso.</p>
                 {([
                   ['nome', 'Nome', 'text', 'name', 'Seu nome completo'],
-                  ['telefone', 'Telefone', 'tel', 'tel', '(12) 99999-9999'],
-                  ['email', 'E-mail', 'email', 'email', 'voce@email.com'],
+                  ['telefone', 'Telefone / WhatsApp', 'tel', 'tel', '(12) 99999-9999'],
+                  ['email', 'E-mail (opcional)', 'email', 'email', 'voce@email.com'],
                 ] as const).map(([k, lb, tp, ac, ph]) => (
                   <div className={`field ${erros[k] ? 'bad' : ''}`} key={k}>
                     <label htmlFor={`f-${k}`}>{lb}</label>
-                    <input id={`f-${k}`} type={tp} autoComplete={ac} placeholder={ph} value={form[k]}
+                    <input id={`f-${k}`} type={tp} autoComplete={ac} inputMode={tp === 'tel' ? 'tel' : tp === 'email' ? 'email' : undefined} placeholder={ph} value={form[k]}
                       onChange={(e) => set(k, k === 'telefone' ? mask(e.target.value) : e.target.value)} />
                     {erros[k] && <em>{erros[k]}</em>}
                   </div>
                 ))}
-                <div className={`field ${erros.assunto ? 'bad' : ''}`}>
-                  <label htmlFor="f-assunto">Assunto</label>
-                  <textarea id="f-assunto" rows={3} placeholder="Ex.: dúvida sobre contrato de compra e venda de imóvel" value={form.assunto}
-                    onChange={(e) => set('assunto', e.target.value)} />
-                  {erros.assunto && <em>{erros.assunto}</em>}
+                <div className={`field temas ${erros.tema ? 'bad' : ''}`} role="radiogroup" aria-labelledby="l-tema">
+                  <span id="l-tema" className="lbl">Sobre o que é?</span>
+                  <div className="chips">
+                    {['Compra e venda', 'Usucapião', 'Inventário', 'Locação', 'Condomínio', 'Outro'].map((tm) => (
+                      <button type="button" role="radio" aria-checked={form.tema === tm} key={tm} className={'chip' + (form.tema === tm ? ' on' : '')} onClick={() => set('tema', tm)}>{tm}</button>
+                    ))}
+                  </div>
+                  {erros.tema && <em>{erros.tema}</em>}
+                </div>
+                <div className="field">
+                  <label htmlFor="f-assunto">Detalhes (opcional)</label>
+                  <textarea id="f-assunto" rows={2} placeholder="Se quiser, conte em uma frase" value={form.assunto} onChange={(e) => set('assunto', e.target.value)} />
                 </div>
                 <div className={`consent ${erros.aceite ? 'bad' : ''}`}>
                   <label htmlFor="f-aceite">
@@ -428,22 +435,22 @@ export default function App() {
                     <span>
                       Li e concordo com a{' '}
                       <button type="button" className="linkbtn" onClick={() => setPrivacidade(true)}>Política de Privacidade</button>
-                      {' '}e autorizo o uso dos meus dados para que o escritório entre em contato comigo.
+                      {' '}e autorizo o escritório a entrar em contato comigo.
                     </span>
                   </label>
                   {erros.aceite && <em>{erros.aceite}</em>}
                 </div>
                 <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" value={isca} onChange={(e) => setIsca(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 {falhou && <p className="fhint" role="alert" style={{ color: '#e6a0a0' }}>Não foi possível enviar agora. Tente novamente em instantes ou escreva para <a href={ct.email[1]}>{ct.email[0]}</a>.</p>}
-                <button type="button" className="btn submit" onClick={enviar} disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar solicitação'} {!enviando && <span>→</span>}</button>
+                <button type="button" className="btn submit" onClick={enviar} disabled={enviando}>{enviando ? 'Enviando…' : 'Falar com a Dra. Debora'} {!enviando && <span>→</span>}</button>
               </form>
             ) : (
               <div className="cform done">
                 <div className="eyebrow">Solicitação enviada</div>
                 <h3 className="serif">Obrigada, {form.nome.split(' ')[0]}.</h3>
-                <p className="fhint">Recebemos a sua solicitação e a Dra. Debora entrará em contato pelo telefone ou e-mail informados o quanto antes.</p>
+                <p className="fhint">Recebemos a sua solicitação. A Dra. Debora retornará pelo telefone ou WhatsApp informado.</p>
                 {!ENDPOINT && <p className="fhint" style={{ opacity: 0.7 }}>Modo demonstração: o envio real será ativado na publicação do site.</p>}
-                <button type="button" className="back" onClick={() => { setPronto(false); setForm({ nome: '', telefone: '', email: '', assunto: '' }); setAceite(false) }}>← Enviar outra solicitação</button>
+                <button type="button" className="back" onClick={() => { setPronto(false); setForm({ nome: '', telefone: '', email: '', tema: '', assunto: '' }); setAceite(false) }}>← Enviar outra solicitação</button>
               </div>
             )}
           </div>

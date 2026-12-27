@@ -17,10 +17,12 @@ function doPost(e) {
 
     const nome = limpar(d.nome, 120);
     const telefone = limpar(d.telefone, 30);
-    const email = limpar(d.email, 120);
-    const assunto = limpar(d.assunto, 2000);
+    const email = limpar(d.email, 120);          // opcional
+    const tema = limpar(d.tema, 60);             // assunto escolhido (botões)
+    const assunto = limpar(d.assunto, 2000);     // detalhes (opcional)
     if (nome.length < 3 || telefone.replace(/\D/g, '').length < 10 ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || assunto.length < 5 || d.aceite !== true) {
+        (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
+        (tema === '' && assunto.length < 5) || d.aceite !== true) {
       return resposta({ ok: false, erro: 'dados inválidos' });
     }
 
@@ -30,27 +32,28 @@ function doPost(e) {
     const foneWa = (fone.length <= 11 ? '55' : '') + fone;
     const textoWa = 'Olá, ' + primeiro + '! Aqui é a Dra. Debora de Almeida. Recebi o seu contato pelo site. Como posso te ajudar?';
     const linkWa = 'https://wa.me/' + foneWa + '?text=' + encodeURIComponent(textoWa);
-    const linkEmail = 'mailto:' + email + '?subject=' + encodeURIComponent('Retorno do seu contato — Debora de Almeida Advocacia');
+    const linkEmail = email === '' ? '' : 'mailto:' + email + '?subject=' + encodeURIComponent('Retorno do seu contato — Debora de Almeida Advocacia');
     const linkTel = 'tel:+' + foneWa;
 
     const texto =
       'Novo contato pelo site\n\n' +
-      'Nome: ' + nome + '\nTelefone: ' + telefone + '\nE-mail: ' + email + '\n\n' +
-      'Assunto:\n' + assunto + '\n\n' +
+      'Nome: ' + nome + '\nTelefone: ' + telefone + '\nE-mail: ' + (email || '(não informado)') + '\n\n' +
+      'Assunto: ' + (tema || '(não escolhido)') + '\n' + (assunto ? 'Detalhes:\n' + assunto + '\n' : '') + '\n' +
       'WhatsApp: ' + linkWa + '\nRecebido em: ' + quando;
 
-    MailApp.sendEmail({
+    const opcoes = {
       to: EMAIL_DESTINO,
-      replyTo: email,
       name: 'Site Debora de Almeida',
-      subject: 'Novo contato pelo site — ' + nome,
+      subject: 'Novo contato pelo site — ' + nome + (tema ? ' (' + tema + ')' : ''),
       body: texto,
-      htmlBody: montarHtml(nome, telefone, email, assunto, quando, linkWa, linkEmail, linkTel),
+      htmlBody: montarHtml(nome, telefone, email, tema, assunto, quando, linkWa, linkEmail, linkTel),
       inlineImages: {
         wa: Utilities.newBlob(Utilities.base64Decode(ICON_WA), 'image/png', 'wa.png'),
         mail: Utilities.newBlob(Utilities.base64Decode(ICON_MAIL), 'image/png', 'mail.png')
       }
-    });
+    };
+    if (email !== '') opcoes.replyTo = email;
+    MailApp.sendEmail(opcoes);
 
     return resposta({ ok: true });
   } catch (err) {
@@ -58,7 +61,7 @@ function doPost(e) {
   }
 }
 
-function montarHtml(nome, telefone, email, assunto, quando, linkWa, linkEmail, linkTel) {
+function montarHtml(nome, telefone, email, tema, assunto, quando, linkWa, linkEmail, linkTel) {
   // Layout em tabelas (compatível com Outlook desktop/Word, Outlook.com e Gmail)
   const h = esc;
   const F = 'font-family:Arial,Helvetica,sans-serif;';
@@ -66,8 +69,8 @@ function montarHtml(nome, telefone, email, assunto, quando, linkWa, linkEmail, l
     '<tr><td width="110" valign="top" style="padding:10px 0;border-bottom:1px solid #eadfce;color:#9b7243;font-size:12px;' + F + 'text-transform:uppercase;letter-spacing:1px">' + rot +
     '</td><td valign="top" style="padding:10px 0;border-bottom:1px solid #eadfce;color:#141413;font-size:15px;' + F + '">' + val + '</td></tr>';
   // Botão compatível com Outlook: ícone embutido (cid) + texto, altura fixa, cor do texto fixada
-  const botao = (href, txt, cor, txtCor, icone) =>
-    '<td width="49%" height="46" bgcolor="' + cor + '" align="center" valign="middle" style="background-color:' + cor + ';border:1px solid ' + cor + ';height:46px;padding:0 10px;' + F + 'font-size:14px;font-weight:bold">' +
+  const botao = (href, txt, cor, txtCor, icone, larg) =>
+    '<td width="' + (larg || '49%') + '" height="46" bgcolor="' + cor + '" align="center" valign="middle" style="background-color:' + cor + ';border:1px solid ' + cor + ';height:46px;padding:0 10px;' + F + 'font-size:14px;font-weight:bold">' +
     '<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr>' +
     '<td valign="middle" style="padding-right:8px"><a href="' + href + '"><img src="cid:' + icone + '" width="18" height="18" border="0" alt="" style="display:block;border:0"></a></td>' +
     '<td valign="middle" style="' + F + 'font-size:14px;font-weight:bold;line-height:20px"><a href="' + href + '" style="color:' + txtCor + ';text-decoration:none;' + F + 'font-size:14px;font-weight:bold"><font color="' + txtCor + '"><span style="color:' + txtCor + ';text-decoration:none">' + txt + '</span></font></a></td>' +
@@ -81,16 +84,19 @@ function montarHtml(nome, telefone, email, assunto, quando, linkWa, linkEmail, l
     '<tr><td style="padding:20px 24px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
     linha('Telefone', h(telefone)) +
-    linha('E-mail', '<a href="mailto:' + h(email) + '" style="color:#141413">' + h(email) + '</a>') +
-    linha('Assunto', h(assunto).replace(/\n/g, '<br>')) +
+    linha('E-mail', email ? '<a href="mailto:' + h(email) + '" style="color:#141413">' + h(email) + '</a>' : '<span style="color:#8a8378">não informado</span>') +
+    linha('Assunto', tema ? '<strong>' + h(tema) + '</strong>' : '<span style="color:#8a8378">não escolhido</span>') +
+    (assunto ? linha('Detalhes', h(assunto).replace(/\n/g, '<br>')) : '') +
     linha('Recebido', h(quando)) +
     '</table>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px"><tr>' +
-    botao(linkWa, 'Chamar no WhatsApp', '#25d366', '#ffffff', 'wa') +
-    '<td width="2%" style="font-size:0;line-height:0">&nbsp;</td>' +
-    botao(linkEmail, 'Responder por e-mail', '#c9a06b', '#0a0a0a', 'mail') +
+    (email
+      ? botao(linkWa, 'Chamar no WhatsApp', '#25d366', '#ffffff', 'wa') +
+        '<td width="2%" style="font-size:0;line-height:0">&nbsp;</td>' +
+        botao(linkEmail, 'Responder por e-mail', '#c9a06b', '#0a0a0a', 'mail')
+      : botao(linkWa, 'Chamar no WhatsApp', '#25d366', '#ffffff', 'wa', '100%')) +
     '</tr></table>' +
-    '<p style="margin:18px 0 0;color:#9b7243;font-size:12px;' + F + '">Aceite da Política de Privacidade: sim. Ao usar "Responder", a resposta vai direto para o e-mail do contato.</p>' +
+    '<p style="margin:18px 0 0;color:#9b7243;font-size:12px;' + F + '">Aceite da Política de Privacidade: sim. ' + (email ? 'Ao usar "Responder", a resposta vai direto para o e-mail do contato.' : 'O contato não informou e-mail: responda pelo WhatsApp ou telefone.') + '</p>' +
     '</td></tr></table></td></tr></table>';
 }
 
