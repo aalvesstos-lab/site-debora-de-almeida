@@ -323,3 +323,5 @@ section.help::before{background:linear-gradient(180deg,rgba(10,10,10,.8),rgba(10
 @media(min-width:560px){.cform{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.cform>*{grid-column:1/-1}.cform>div.field:nth-of-type(3),.cform>div.field:nth-of-type(4){grid-column:auto}}
 .chip{padding:7px 13px;font-size:.84rem}.chips{gap:7px}
 @media(min-width:861px) and (max-height:800px){.cform .field textarea{height:40px}.chip{padding:5px 11px}.cform .formtitle{font-size:1.55rem}.cform{gap:clamp(10px,1.7vh,22px)}.cform .field{gap:5px}}
+@media(min-width:861px) and (max-height:760px){.contact .cform .eyebrow{display:block}}
+@media(min-width:861px) and (min-height:701px) and (max-height:760px){.cform .fhint:not([role=alert]){display:block;margin-top:-4px}}
