@@ -326,5 +326,6 @@ section.faq{padding-top:104px}
 .qa summary{font-size:1.2rem}
 }
 
-@media(max-width:860px){.hero h1.eyebrow{white-space:normal;line-height:1.5}}
-.hero h1.eyebrow{text-wrap:balance}@media(min-width:861px){.hero h1.eyebrow{letter-spacing:.2em}}@media(min-width:861px) and (max-width:1100px){.nav ul{gap:18px}.nav ul a{white-space:nowrap;letter-spacing:.14em;font-size:.66rem}}
+
+@media(min-width:861px) and (max-width:1100px){.nav ul{gap:18px}.nav ul a{white-space:nowrap;letter-spacing:.14em;font-size:.66rem}}
+.hero h1.eyebrow .cidade{display:block}

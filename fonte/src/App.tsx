@@ -331,7 +331,7 @@ export default function App() {
         <div className="hero-bg" />
         <div className="wrap">
           <div>
-            <h1 className="eyebrow">Advogada de Direito Imobiliário em São José dos Campos</h1>
+            <h1 className="eyebrow">{H.eyebrow}<span className="cidade"> em São José dos Campos</span></h1>
             <p className="name">
               <span className="sweep">{H.nome[0]}</span>
               <span className="l2">{H.nome[1]}</span>
